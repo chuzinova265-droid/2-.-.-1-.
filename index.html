@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <title>Учим букву</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+            background: #2d4a2a;
+        }
+        .landscape-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .card-container {
+            max-width: 950px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        .card-container.wide {
+            max-width: 1200px;
+        }
+        .card {
+            background: linear-gradient(145deg, rgba(250, 245, 230, 0.94) 0%, rgba(235, 225, 200, 0.94) 100%);
+            border-radius: 60px;
+            box-shadow: 0 0 60px rgba(200, 150, 60, 0.35), 0 0 120px rgba(100, 130, 70, 0.15);
+            padding: 30px 20px;
+            min-height: 550px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 4px solid rgba(190, 150, 70, 0.7);
+            position: relative;
+            overflow: hidden;
+            color: #1a3a2a;
+            backdrop-filter: blur(3px);
+        }
+        .card-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            position: relative;
+            z-index: 5;
+        }
+        .page-num {
+            font-size: 2.2rem;
+            color: #5a7a3a;
+            font-weight: 700;
+            align-self: flex-start;
+            background: rgba(190, 150, 70, 0.25);
+            padding: 6px 18px;
+            border-radius: 30px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(190, 150, 70, 0.4);
+            letter-spacing: 0.04em;
+        }
+        h1, h2 {
+            font-weight: 700;
+            text-align: center;
+            font-size: 2.6rem;
+        }
+        h1 { color: #CC0000; text-shadow: 0 0 30px rgba(204, 0, 0, 0.15); }
+        h2 { color: #CC0000; text-shadow: 0 0 30px rgba(204, 0, 0, 0.15); }
+        .big-header-title {
+            font-size: 2.4rem;
+            line-height: 1.2;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #CC0000;
+        }
+        .poem {
+            font-size: 2.2rem;
+            line-height: 1.6;
+            letter-spacing: 0.03em;
+            background: rgba(235, 215, 180, 0.35);
+            padding: 22px 30px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #000000;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            margin: 5px 20px;
+            border: 2px dashed rgba(190, 150, 70, 0.5);
+        }
+        .poem .emoji-left { position: absolute; left: -100px; top: 50%; transform: translateY(-50%); font-size: 4rem; }
+        .poem .emoji-right { position: absolute; right: -100px; top: 50%; transform: translateY(-50%); font-size: 4rem; }
+        .btn {
+            background: linear-gradient(135deg, #dbb06a 0%, #c8963e 100%);
+            border: 2px solid #2d5a3a;
+            color: #1a3a2a;
+            font-size: 2.2rem;
+            font-weight: 700;
+            padding: 12px 35px;
+            border-radius: 60px;
+            box-shadow: 0 0 30px rgba(200, 150, 60, 0.3);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 10;
+        }
+        .btn:active { transform: translateY(4px); }
+        .instruction { font-size: 2.2rem; font-weight: 700; text-align: center; margin: 5px 0; line-height: 1.3; color: #1A1A6E; }
+        .dark-cherry { color: #1A1A6E; }
+        .letter-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 10px 0; }
+        .letter-btn {
+            min-width: 75px; height: 75px; border-radius: 25px; font-size: 2.4rem; font-weight: 700;
+            border: 2px solid rgba(190, 150, 70, 0.5);
+            background: linear-gradient(120deg, #f0ead8 0%, #ddd0b8 100%);
+            color: #2d5a3a; cursor: pointer; transition: 0.1s;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 0 #b8a88a;
+        }
+        .letter-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #b8a88a; }
+        .letter-btn.correct { background: linear-gradient(135deg, #7aaa5a 0%, #5a8a3a 100%) !important; border-color: #fff !important; color: white !important; }
+        .letter-btn.wrong { background: linear-gradient(135deg, #d97a6a 0%, #c05a4a 100%) !important; border-color: #e8b0a0 !important; color: white !important; animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0) } 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
+        .svg-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 40px; }
+        .svg-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .svg-item .emoji { font-size: 4.5rem; line-height: 1; }
+        .svg-item .label { font-size: 2.2rem; font-weight: 700; color: #000000; text-align: center; letter-spacing: 0.25em; word-break: break-word; }
+        .square-row-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; margin: 15px 0; }
+        .square-row-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .square-row { display: flex; gap: 6px; }
+        .square {
+            width: 48px; height: 48px; background: rgba(235, 215, 180, 0.3); border: 2px solid rgba(190, 150, 70, 0.5);
+            border-radius: 14px; font-size: 2.4rem; font-weight: 700; color: #1a3a2a;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s;
+        }
+        .square.filled { background: linear-gradient(135deg, #dbb06a, #c8963e); color: #1a3a2a; border-color: #fff; transform: scale(1.08); }
+        .feedback-msg { font-size: 2.2rem; font-weight: 700; padding: 8px 15px; border-radius: 20px; min-height: 40px; display: flex; align-items: center; justify-content: center; text-align: center; color: #1A1A6E; }
+        .read-row { font-size: 2.2rem; font-weight: 700; color: #000000; display: flex; flex-direction: column; align-items: center; gap: 10px; background: rgba(235, 215, 180, 0.35); padding: 18px; border-radius: 30px; border: 2px solid rgba(190, 150, 70, 0.4); width: 100%; }
+        .read-row span { display: block; text-align: center; letter-spacing: 0.08em; }
+        .num-btn { min-width: 70px; height: 70px; border-radius: 50%; font-size: 2.4rem; font-weight: 700; background: rgba(190, 150, 70, 0.2); border: 2px solid #c8963e; color: #2d5a3a; cursor: pointer; transition: 0.1s; }
+        .num-btn:active { transform: translateY(4px); }
+        .num-btn.correct { background: #7aaa5a !important; border-color: #fff; color: white; }
+        .num-btn.wrong { background: #d97a6a !important; border-color: #e8b0a0; color: white; }
+        .puzzle-container { display: flex; flex-direction: column; align-items: center; gap: 15px; width: 100%; }
+        .build-area { position: relative; width: 100%; min-height: 320px; border: 3px dashed rgba(190, 150, 70, 0.6); border-radius: 40px; padding: 15px; background: rgba(235, 215, 180, 0.2); transition: background 0.2s; overflow: hidden; }
+        .build-area .drag-symbol { position: absolute; cursor: grab; z-index: 10; touch-action: none; }
+        .build-area .drag-symbol svg { pointer-events: none; display: block; }
+        .build-area .drag-symbol:active { cursor: grabbing; }
+        .parts-pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 14px; background: rgba(235, 215, 180, 0.25); border-radius: 30px; max-width: 600px; border: 2px solid rgba(190, 150, 70, 0.4); }
+        .parts-pool .drag-symbol { cursor: pointer; user-select: none; }
+        .parts-pool .drag-symbol svg { pointer-events: none; display: block; }
+        .parts-pool .drag-symbol:hover { transform: scale(1.1); }
+        .alphabet-row-final { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: 100%; max-width: 800px; padding: 8px; background: rgba(235, 215, 180, 0.2); border-radius: 30px; border: 1px solid rgba(190, 150, 70, 0.3); margin: 3px 0; }
+        .alphabet-row-final span { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; font-size: 2.4rem; font-weight: 900; padding: 2px 4px; line-height: 1; }
+        .motivation { font-size: 2.2rem; font-weight: 700; padding: 20px 25px; text-align: left; color: #1a3a2a; line-height: 1.5; background: linear-gradient(135deg, rgba(190, 150, 70, 0.2) 0%, rgba(235, 215, 180, 0.3) 100%); border-radius: 30px; border: 2px solid #c8963e; width: 100%; max-width: 850px; word-wrap: break-word; overflow-wrap: break-word; }
+        .rising-letter { position: fixed; font-size: 3rem; font-weight: 900; animation: rise linear infinite; opacity: 0.9; z-index: 0; pointer-events: none; }
+        @keyframes rise { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0 } 10% { opacity: 0.9 } 90% { opacity: 0.9 } 100% { transform: translateY(-100px) rotate(360deg); opacity: 0 } }
+        #pencil { position: fixed; width: 50px; height: 120px; pointer-events: all; cursor: pointer; z-index: 1000; transition: transform 0.5s ease, opacity 0.3s; transform: rotate(30deg); display: none; }
+        #pencil.visible { display: block; }
+        #pencil.active { transform: rotate(0deg) !important; cursor: grabbing; }
+        #pencil.dragging { cursor: grabbing; }
+        .scheme-container { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 10px; }
+        .scheme-svg-large { width: 100%; max-width: 600px; height: 100px; }
+        .letter-highlight { cursor: pointer; padding: 0 2px; border-radius: 4px; transition: 0.2s; }
+        .letter-highlight.found { color: #c05a4a !important; font-weight: 900; text-decoration: underline; text-decoration-color: #c05a4a; }
+        .sentence-text { font-size: 2.4rem; font-weight: 700; color: #1a3a2a; line-height: 1.5; text-align: center; background: rgba(235, 215, 180, 0.3); padding: 18px; border-radius: 25px; border: 2px solid rgba(190, 150, 70, 0.4); letter-spacing: 0.04em; width: 100%; }
+        .dark-brown { color: #5a3a2a; }
+        .emoji-big { font-size: 8rem; line-height: 1; filter: drop-shadow(0 0 30px rgba(190, 150, 70, 0.3)); margin: 10px 0; }
+        @media (max-width:768px) {
+            .poem { margin: 0 5px; font-size: 1.6rem; padding: 15px; }
+            .poem .emoji-left, .poem .emoji-right { display: none; }
+            .square { width: 34px; height: 34px; font-size: 1.8rem; }
+            .motivation { font-size: 1.6rem; padding: 15px; }
+            .sentence-text { font-size: 1.8rem !important; padding: 12px !important; }
+            .svg-item .label { font-size: 1.8rem; }
+            .emoji-big { font-size: 5rem; }
+            .build-area { min-height: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <svg class="landscape-bg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#f5e6c8;stop-opacity:1" /><stop offset="35%" style="stop-color:#d4c8a8;stop-opacity:1" /><stop offset="65%" style="stop-color:#b8c8a8;stop-opacity:1" /><stop offset="100%" style="stop-color:#8aaa7a;stop-opacity:1" /></linearGradient>
+            <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#7a9a8a;stop-opacity:0.7" /><stop offset="100%" style="stop-color:#4a7a5a;stop-opacity:0.5" /></linearGradient>
+            <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" style="stop-color:#f5d06a;stop-opacity:0.9" /><stop offset="50%" style="stop-color:#f5c04a;stop-opacity:0.5" /><stop offset="100%" style="stop-color:#f5c04a;stop-opacity:0" /></radialGradient>
+        </defs>
+        <rect width="1920" height="1080" fill="url(#skyGrad)" />
+        <circle cx="1600" cy="180" r="160" fill="url(#sunGlow)" /><circle cx="1600" cy="180" r="80" fill="#f5d06a" opacity="0.95" />
+        <ellipse cx="1750" cy="160" rx="150" ry="50" fill="rgba(255,255,240,0.55)" /><ellipse cx="1850" cy="140" rx="100" ry="40" fill="rgba(255,255,240,0.4)" />
+        <path d="M 0 680 L 300 400 L 600 680 Z" fill="rgba(120,140,110,0.5)" /><path d="M 400 680 L 750 350 L 1100 680 Z" fill="rgba(130,150,120,0.45)" /><path d="M 900 680 L 1300 450 L 1700 680 Z" fill="rgba(120,140,110,0.5)" />
+        <path d="M 0 780 Q 300 680 600 780 Q 900 700 1200 780 Q 1500 690 1920 780 L 1920 1080 L 0 1080 Z" fill="rgba(160,180,140,0.5)" />
+        <path d="M 0 880 Q 400 800 800 880 Q 1200 810 1920 880 L 1920 1080 L 0 1080 Z" fill="rgba(140,165,120,0.5)" />
+        <ellipse cx="960" cy="980" rx="900" ry="140" fill="url(#waterGrad)" /><ellipse cx="960" cy="980" rx="850" ry="120" fill="rgba(90,140,110,0.25)" />
+        <ellipse cx="700" cy="960" rx="100" ry="20" fill="rgba(255,255,240,0.15)" /><ellipse cx="1200" cy="990" rx="120" ry="25" fill="rgba(255,255,240,0.12)" /><ellipse cx="1500" cy="970" rx="80" ry="18" fill="rgba(255,255,240,0.15)" />
+        <text x="60" y="820" font-size="140" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.8">🌲</text>
+        <text x="180" y="760" font-size="160" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.7">🌳</text>
+        <text x="50" y="940" font-size="110" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.6">🌲</text>
+        <text x="1700" y="810" font-size="140" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.8">🌲</text>
+        <text x="1800" y="740" font-size="150" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.7">🌳</text>
+        <text x="1750" y="940" font-size="110" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.6">🌲</text>
+        <text x="1480" y="800" font-size="180" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.85">🏠</text>
+        <text x="300" y="900" font-size="70" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.6">🌸</text>
+        <text x="450" y="920" font-size="60" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.5">🌼</text>
+        <text x="600" y="890" font-size="70" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.55">🌺</text>
+        <text x="1000" y="930" font-size="65" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.5">🌻</text>
+        <text x="1200" y="910" font-size="70" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.55">🌷</text>
+        <text x="1350" y="920" font-size="60" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.5">🌼</text>
+        <text x="800" y="250" font-size="60" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.5">🐦</text>
+        <text x="950" y="220" font-size="50" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.4">🐦</text>
+        <text x="1050" y="270" font-size="55" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.45">🐦</text>
+        <text x="500" y="380" font-size="50" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.5">🦋</text>
+        <text x="1400" y="350" font-size="45" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif" opacity="0.45">🦋</text>
+        <path d="M 200 350 Q 500 100 800 350" stroke="rgba(255,200,150,0.15)" stroke-width="40" fill="none" />
+        <path d="M 220 370 Q 500 130 780 370" stroke="rgba(255,220,180,0.12)" stroke-width="30" fill="none" />
+    </svg>
+
+    <div id="globalAnimContainer" style="position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:0;"></div>
+
+    <svg id="pencil" viewBox="0 0 100 220" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="stickGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#feca57;stop-opacity:1" /><stop offset="100%" style="stop-color:#e8a830;stop-opacity:1" /></linearGradient></defs>
+        <polygon points="40,50 50,0 60,50" fill="#1a1a1a"/>
+        <rect x="40" y="50" width="20" height="130" fill="url(#stickGrad)" stroke="#2d3436" stroke-width="2" rx="3"/>
+        <rect x="38" y="180" width="24" height="30" fill="#c05a4a" stroke="#2d3436" stroke-width="2" rx="4"/>
+        <circle cx="50" cy="205" r="3" fill="#f5e6c8"/>
+    </svg>
+
+    <div class="card-container" id="app">
+        <div class="card" id="card">
+            <div class="card-content" id="cardContent"></div>
+            <button class="btn" id="nextBtn">Дальше</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            let currentCard = 0, errorFlag = false, errorCountTotal = 0;
+            const cardContent = document.getElementById('cardContent');
+            const nextBtn = document.getElementById('nextBtn');
+            const globalAnimContainer = document.getElementById('globalAnimContainer');
+            const pencil = document.getElementById('pencil');
+            const palette = ['#FF1493', '#FF4500', '#FFD700', '#1E90FF', '#FF69B4', '#FF6347', '#FF00FF', '#00BFFF',
+                '#FF8C00', '#FF1493', '#4169E1', '#FF4500', '#DA70D6', '#FF6347', '#00CED1', '#FF00FF', '#1E90FF', '#FF69B4', '#FFD700', '#FF4500'
+            ];
+
+            function playWinSound() {
+                try {
+                    const ctx = new(window.AudioContext || window.webkitAudioContext)();
+                    if (ctx.state === 'suspended') ctx.resume();
+                    const now = ctx.currentTime;
+                    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5, 1567.98];
+                    const dur = 0.12;
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine'; osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0, now + i * dur);
+                        gain.gain.linearRampToValueAtTime(0.25, now + i * dur + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * dur + dur * 1.8);
+                        osc.connect(gain); gain.connect(ctx.destination);
+                        osc.start(now + i * dur); osc.stop(now + i * dur + dur * 1.8);
+                    });
+                    const bufSize = ctx.sampleRate * 0.5;
+                    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+                    const data = buf.getChannelData(0);
+                    for (let j = 0; j < bufSize; j++) data[j] = (Math.random() * 2 - 1) * 0.04 * (1 - j / bufSize);
+                    const noise = ctx.createBufferSource(); noise.buffer = buf;
+                    const gN = ctx.createGain();
+                    gN.gain.setValueAtTime(0, now); gN.gain.linearRampToValueAtTime(0.12, now + 0.1);
+                    gN.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                    noise.connect(gN); gN.connect(ctx.destination); noise.start(now); noise.stop(now + 0.6);
+                } catch (e) {}
+            }
+
+            let animInterval = null;
+            function startGlobalAnimation() { stopGlobalAnimation(); const letters = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'; for (let i = 0; i < 35; i++) addRising(letters, Math.random() * 5, true); animInterval = setInterval(() => addRising(letters, 0, false), 280); }
+            function addRising(letters, delay, init) { const el = document.createElement('span'); el.className = 'rising-letter'; el.textContent = letters[Math.floor(Math.random() * letters.length)]; el.style.left = Math.random() * 100 + '%'; el.style.animationDuration = (Math.random() * 4 + 5) + 's'; el.style.animationDelay = delay + 's'; el.style.color = palette[Math.floor(Math.random() * palette.length)]; if (init) { el.style.top = Math.random() * 100 + '%'; el.style.animation = 'none'; el.style.opacity = '0.9'; } globalAnimContainer.appendChild(el); setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, (parseFloat(el.style.animationDuration) + parseFloat(el.style.animationDelay)) * 1000 + 500); }
+            function stopGlobalAnimation() { if (animInterval) { clearInterval(animInterval); animInterval = null; } globalAnimContainer.innerHTML = ''; }
+
+            let pA = false, pD = false, pOX = 0, pOY = 0, pSX = 0, pSY = 0, pM = false;
+            function initPencil() { pA = false; pD = false; pM = false; pencil.classList.remove('active', 'dragging'); pencil.onclick = function(e) { if (pM) return; if (!pA) { pA = true; pencil.classList.add('active'); } }; pencil.addEventListener('mousedown', sD); pencil.addEventListener('touchstart', sD); function sD(e) { if (!pA) return; e.preventDefault(); pD = true; pM = false; pencil.classList.add('dragging'); const cx = e.clientX || (e.touches && e.touches[0].clientX); const cy = e.clientY || (e.touches && e.touches[0].clientY); const r = pencil.getBoundingClientRect(); pOX = cx - r.left; pOY = cy - r.top; pSX = cx; pSY = cy; document.addEventListener('mousemove', drg); document.addEventListener('touchmove', drg); document.addEventListener('mouseup', eD); document.addEventListener('touchend', eD); } function drg(e) { if (!pD) return; e.preventDefault(); const cx = e.clientX || (e.touches && e.touches[0].clientX); const cy = e.clientY || (e.touches && e.touches[0].clientY); if (Math.abs(cx - pSX) > 3 || Math.abs(cy - pSY) > 3) pM = true; if (pM) { pencil.style.left = (cx - pOX) + 'px'; pencil.style.top = (cy - pOY) + 'px'; } } function eD() { pD = false; pencil.classList.remove('dragging'); document.removeEventListener('mousemove', drg); document.removeEventListener('touchmove', drg); document.removeEventListener('mouseup', eD); document.removeEventListener('touchend', eD); } }
+
+            const SP = {
+                '/': '<svg viewBox="0 0 100 100" width="70" height="70"><line x1="80" y1="10" x2="20" y2="90" stroke="#5a3a2a" stroke-width="12" stroke-linecap="round"/></svg>',
+                '┃': '<svg viewBox="0 0 100 100" width="70" height="70"><line x1="50" y1="10" x2="50" y2="90" stroke="#5a3a2a" stroke-width="12" stroke-linecap="round"/></svg>',
+                '∩': '<svg viewBox="0 0 100 100" width="70" height="70"><path d="M 20 40 Q 50 10 80 40" stroke="#5a3a2a" stroke-width="12" fill="none" stroke-linecap="round"/></svg>',
+                'ˍ': '<svg viewBox="0 0 100 100" width="70" height="70"><line x1="30" y1="50" x2="70" y2="50" stroke="#5a3a2a" stroke-width="12" stroke-linecap="round"/></svg>',
+                '⏌': '<svg viewBox="0 0 100 100" width="70" height="70"><path d="M 20 20 L 80 20 L 80 80" stroke="#5a3a2a" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+                '⏋': '<svg viewBox="0 0 100 100" width="70" height="70"><path d="M 80 20 L 20 20 L 20 80" stroke="#5a3a2a" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            };
+
+            const cards = [{
+                render: () => { const a = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'; const r1 = a.slice(0, 17), r2 = a.slice(17); function mAR(s) { return s.split('').map((l, i) => '<span style="color:' + palette[i % palette.length] + ';font-weight:900;font-size:2.4rem;">' + l + '</span>').join(''); } return '<div class="page-num">Страница 1</div><h1>📖 Учим букву</h1><div class="poem"><span class="emoji-left">👩🏻‍🎓</span><span class="emoji-right">🧑🏼‍🎓</span>Если хочешь много знать,<br>Многого добиться,<br>Обязательно читать<br>Должен научиться!</div><div class="alphabet-row-final">' + mAR(r1) + '</div><div class="alphabet-row-final">' + mAR(r2) + '</div>'; }
+            }, {
+                render: () => { const items = [{ emoji: '👀', label: 'г л а з а' }, { emoji: '🌻', label: 'п о д с о л н у х' }, { emoji: '☀️', label: 'с о л н ц е' }, { emoji: '⛺', label: 'ш а л а ш' }, { emoji: '🔍', label: 'л у п а' }]; let html = '<div class="page-num">Страница 2</div><h2 class="big-header-title">Какой звук повторяется в этих словах?</h2><div class="svg-row">'; items.forEach(it => { html += '<div class="svg-item"><div class="emoji">' + it.emoji + '</div><div class="label">' + it.label + '</div></div>'; }); html += '</div><p class="instruction dark-cherry" id="instruction2">Найди букву, которая есть во всех словах</p><div class="letter-grid" id="letterGrid2">'; ['П', 'Д', 'М', 'Ц', 'А', 'Л'].forEach(l => { html += '<button class="letter-btn" data-letter="' + l + '">' + l + '</button>'; }); html += '</div><div id="feedback2" class="feedback-msg"></div>'; return html; },
+                init: () => { const g = document.getElementById('letterGrid2'); const bs = g.querySelectorAll('.letter-btn'); const ie = document.getElementById('instruction2'); let finished = false, wrongSet = new Set(); bs.forEach(b => { b.onclick = () => { if (finished) return; if (b.dataset.letter === 'Л') { b.classList.add('correct'); playWinSound(); ie.innerHTML = 'Правильно! Во всех словах есть звук [Л] и<br><span class="dark-cherry">буква Л</span>'; document.getElementById('feedback2').innerHTML = '<span class="dark-brown">✅ Молодец!</span>'; finished = true; } else { if (wrongSet.has(b.dataset.letter)) { g.querySelector('[data-letter="Л"]').classList.add('correct'); ie.innerHTML = 'Запомни: это <span class="dark-cherry">буква Л</span>'; finished = true; } else { wrongSet.add(b.dataset.letter); b.classList.add('wrong'); ie.textContent = 'Подумай!'; ie.style.color = '#1A1A6E'; document.getElementById('feedback2').innerHTML = '❌ Попробуй ещё раз!'; document.getElementById('feedback2').style.color = '#1A1A6E'; setTimeout(() => b.classList.remove('wrong'), 600); errorFlag = true; errorCountTotal++; } } }; }); }
+            }, {
+                render: () => { const items = ['🔑', '🌻', '🌲', '🌍', '🔍']; let html = '<div class="page-num">Страница 3</div><h2 class="big-header-title">На что похожа буква?</h2><div class="svg-row">'; items.forEach(em => { html += '<div class="svg-item"><div class="emoji">' + em + '</div></div>'; }); html += '</div><div class="poem" style="font-size:1.9rem;color:#000000;padding:18px 25px;">Ладная вышла крыша у дома, 🏠<br>Палочек пара – крыша готова,<br>ЭЛЬ эту букву мы назовём.</div><p class="instruction dark-cherry" id="instruction3">Какая это буква?</p><div class="letter-grid" id="letterGrid3">'; ['П', 'Д', 'М', 'Ц', 'А', 'Л'].forEach(l => { html += '<button class="letter-btn" data-letter="' + l + '">' + l + '</button>'; }); html += '</div><div id="feedback3" class="feedback-msg"></div>'; return html; },
+                init: () => { const g = document.getElementById('letterGrid3'); const bs = g.querySelectorAll('.letter-btn'); const ie = document.getElementById('instruction3'); let finished = false, wrongCount = 0; bs.forEach(b => { b.onclick = () => { if (finished) return; if (b.dataset.letter === 'Л') { b.classList.add('correct'); playWinSound(); ie.textContent = 'Верно! Это буква Л!'; ie.style.color = '#1A1A6E'; document.getElementById('feedback3').innerHTML = '<span class="dark-brown">✅ Молодец!</span>'; finished = true; } else { wrongCount++; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600); errorFlag = true; errorCountTotal++; if (wrongCount >= 2) { g.querySelector('[data-letter="Л"]').classList.add('correct'); ie.textContent = 'Запомни: это буква Л!'; ie.style.color = '#1A1A6E'; finished = true; } else { ie.textContent = 'Подумай!'; ie.style.color = '#1A1A6E'; document.getElementById('feedback3').innerHTML = '❌ Попробуй ещё раз!'; document.getElementById('feedback3').style.color = '#1A1A6E'; } } }; }); }
+            }, {
+                render: () => { const symbols = ['/', '/', '┃', '∩', 'ˍ', '⏌', '⏋']; let html = '<div class="page-num">Страница 4</div><h2 class="big-header-title">Собери букву Л</h2><p class="instruction dark-cherry">Перетащи детали в пустую рамку, собери одну букву Л</p><div class="puzzle-container"><div class="build-area" id="buildArea"></div><div class="parts-pool" id="partsPool">'; symbols.forEach(s => { html += '<div class="drag-symbol" data-sym="' + s + '">' + (SP[s] || s) + '</div>'; }); html += '</div></div><div id="feedbackBuild" class="feedback-msg"></div>'; return html; },
+                init: () => {
+                    const ba = document.getElementById('buildArea');
+                    const pp = document.getElementById('partsPool');
+                    const fb = document.getElementById('feedbackBuild');
+                    const validCombos = [['┃', '┃', 'ˍ'], ['ˍ', '∩', '┃', '┃'], ['ˍ', '⏌', '⏋'], ['/', '/']];
+                    let letterBuilt = false;
+
+                    function getCurrentSymbols() { const items = ba.querySelectorAll('.drag-symbol'); const syms = []; items.forEach(el => { const sym = el.dataset.sym; if (sym) syms.push(sym); }); return syms.sort(); }
+                    function checkIfValidCombo(current) { for (let combo of validCombos) { const sc = combo.slice().sort(); if (current.length === sc.length && current.every((v, idx) => v === sc[idx])) return true; } return false; }
+                    function autoCheck() { if (letterBuilt) return; const current = getCurrentSymbols(); if (checkIfValidCombo(current)) { letterBuilt = true; fb.innerHTML = '🎉 Поздравляю! Буква Л собрана!'; fb.style.color = '#1A1A6E'; playWinSound(); } }
+
+                    function attachDragHandlers(el) {
+                        let startX = 0, startY = 0, offX = 0, offY = 0, moved = false;
+                        function onStart(e) { e.preventDefault(); e.stopPropagation(); const touch = e.touches ? e.touches[0] : e; const rect = ba.getBoundingClientRect(); startX = touch.clientX; startY = touch.clientY; offX = startX - rect.left - parseInt(el.style.left); offY = startY - rect.top - parseInt(el.style.top); moved = false; const allSyms = ba.querySelectorAll('.drag-symbol'); let maxZ = 10; allSyms.forEach(s => { const z = parseInt(s.style.zIndex) || 10; if (z > maxZ) maxZ = z; }); el.style.zIndex = maxZ + 1; el.style.cursor = 'grabbing'; document.addEventListener('mousemove', onMove); document.addEventListener('touchmove', onMove, { passive: false }); document.addEventListener('mouseup', onEnd); document.addEventListener('touchend', onEnd); }
+                        function onMove(e) { e.preventDefault(); const touch = e.touches ? e.touches[0] : e; if (Math.abs(touch.clientX - startX) > 3 || Math.abs(touch.clientY - startY) > 3) moved = true; if (moved) { const rect = ba.getBoundingClientRect(); el.style.left = Math.max(0, Math.min(touch.clientX - rect.left - offX, rect.width - 70)) + 'px'; el.style.top = Math.max(0, Math.min(touch.clientY - rect.top - offY, rect.height - 70)) + 'px'; } }
+                        function onEnd() { document.removeEventListener('mousemove', onMove); document.removeEventListener('touchmove', onMove); document.removeEventListener('mouseup', onEnd); document.removeEventListener('touchend', onEnd); el.style.cursor = 'grab'; if (moved) autoCheck(); else { let rot = (parseInt(el.dataset.rot || 0) + 45) % 360; el.dataset.rot = rot; el.style.transform = 'rotate(' + rot + 'deg)'; autoCheck(); } }
+                        el.addEventListener('mousedown', onStart); el.addEventListener('touchstart', onStart, { passive: false });
+                        el.addEventListener('dblclick', function(e) { e.preventDefault(); e.stopPropagation(); if (letterBuilt) return; const sym = el.dataset.sym; const newEl = document.createElement('div'); newEl.className = 'drag-symbol'; newEl.dataset.sym = sym; newEl.dataset.rot = 0; newEl.innerHTML = SP[sym] || sym; attachDragHandlers(newEl); pp.appendChild(newEl); el.remove(); autoCheck(); });
+                    }
+
+                    function createDraggableInField(sym) { const rect = ba.getBoundingClientRect(); let x = Math.max(0, Math.min(Math.random() * (rect.width - 70), rect.width - 70)); let y = Math.max(0, Math.min(Math.random() * (rect.height - 70), rect.height - 70)); const el = document.createElement('div'); el.className = 'drag-symbol'; el.dataset.sym = sym; el.dataset.rot = 0; el.innerHTML = SP[sym] || sym; el.style.position = 'absolute'; el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.cursor = 'grab'; el.style.zIndex = 10; ba.appendChild(el); attachDragHandlers(el); autoCheck(); return el; }
+
+                    pp.querySelectorAll('.drag-symbol').forEach(el => { el.onclick = function(e) { e.stopPropagation(); createDraggableInField(this.dataset.sym); this.remove(); }; });
+                }
+            }, {
+                render: () => { const itemsRow1 = [{ emoji: '👀', count: 5, indices: [1] }, { emoji: '🌻', count: 9, indices: [5] }, { emoji: '☀️', count: 6, indices: [2] }, { emoji: '⛺', count: 5, indices: [2] }]; const itemsRow2 = [{ emoji: '🔍', count: 4, indices: [0] }]; let html = '<div class="page-num">Страница 5</div><h2 class="big-header-title">Засели букву -Л- в домик</h2><p class="instruction dark-cherry">В какой квартире она живёт?</p><div class="square-row-group">'; itemsRow1.forEach(it => { html += '<div class="square-row-item"><div style="font-size:4rem;">' + it.emoji + '</div><div class="square-row">'; for (let i = 0; i < it.count; i++) html += '<span class="square" data-target="' + (it.indices.includes(i) ? 'true' : 'false') + '"></span>'; html += '</div></div>'; }); html += '</div><div class="square-row-group">'; itemsRow2.forEach(it => { html += '<div class="square-row-item"><div style="font-size:4rem;">' + it.emoji + '</div><div class="square-row">'; for (let i = 0; i < it.count; i++) html += '<span class="square" data-target="' + (it.indices.includes(i) ? 'true' : 'false') + '"></span>'; html += '</div></div>'; }); html += '</div><div id="feedback5" class="feedback-msg"></div>'; return html; },
+                init: () => { const sq = document.querySelectorAll('.square'); const fb = document.getElementById('feedback5'); let countCorrect = 0; sq.forEach(s => { s.onclick = () => { if (s.classList.contains('filled')) return; if (s.dataset.target === 'true') { s.textContent = 'Л'; s.classList.add('filled'); countCorrect++; playWinSound(); fb.innerHTML = 'Верно! Ищи дальше.'; fb.style.color = '#1A1A6E'; if (countCorrect === 5) { fb.innerHTML = '🌟 Супер! Все буквы Л на местах!'; fb.style.color = '#1A1A6E'; playWinSound(); } } else { fb.innerHTML = '❌ Тут не нужна буква Л!'; fb.style.color = '#1A1A6E'; errorFlag = true; errorCountTotal++; } }; }); }
+            }, {
+                render: () => { pencil.classList.add('visible'); pencil.style.left = '50%'; pencil.style.top = '75%'; pencil.style.transform = 'rotate(30deg)'; return '<div class="page-num">Страница 6</div><h2 class="big-header-title">Учись читать</h2><div class="read-row"><span>АЛ   УЛ   ЫЛ   ИЛ   ОЛ</span><span>ЛА   ЛУ   ЛИ   ЛЫ</span><span>ЛАК      КОЛ    ТОЛ      СЛОН    ЛИСА</span><span>СИЛА      КИСА    КИСКА   СОСКА   СОСИСКА     ЛИСТ</span><span>У ТАНИ  СОЛОНКА!  У ЛИНЫ  СОСКА?</span></div><p class="instruction dark-cherry">Читай, двигая карандаш под словами!</p>'; },
+                init: () => { initPencil(); }
+            }, {
+                render: () => { return '<div class="page-num">Страница 7</div><h2 class="big-header-title">Составь предложение к рисунку по схеме</h2><div class="emoji-big">🛤️</div><div class="scheme-container"><svg class="scheme-svg-large" viewBox="0 0 600 100" xmlns="http://www.w3.org/2000/svg"><g transform="translate(50,50)"><path d="M 0 0 L 0 40 L 40 40" stroke="#5a3a2a" stroke-width="5" fill="none"/><line x1="50" y1="40" x2="100" y2="40" stroke="#5a3a2a" stroke-width="5"/><line x1="110" y1="40" x2="160" y2="40" stroke="#5a3a2a" stroke-width="5"/><circle cx="170" cy="40" r="4" fill="#1a3a2a"/></g><g transform="translate(280,50)"><path d="M 0 0 L 0 40 L 40 40" stroke="#5a3a2a" stroke-width="5" fill="none"/><line x1="50" y1="40" x2="100" y2="40" stroke="#5a3a2a" stroke-width="5"/><line x1="110" y1="40" x2="160" y2="40" stroke="#5a3a2a" stroke-width="5"/><line x1="170" y1="40" x2="220" y2="40" stroke="#5a3a2a" stroke-width="5"/><circle cx="230" cy="40" r="4" fill="#1a3a2a"/></g></svg></div>'; },
+                init: () => {}
+            }, {
+                render: () => { let html = '<div class="page-num">Страница 8</div><h2 class="big-header-title">Посчитай буквы и выбери верное число</h2><div class="sentence-text" id="poemText">На лугу под лопухом<br>У лягушки летний дом.<br>А в болоте лягушачьем<br>У неё большая дача.</div><p class="instruction dark-cherry">Сколько букв Л в стихотворении?</p><div style="display:flex;gap:15px;margin:10px 0;flex-wrap:wrap;justify-content:center;">'; ['9', '10', '6', '8', '7'].forEach(n => { html += '<button class="num-btn" data-num="' + n + '">' + n + '</button>'; }); html += '</div><div id="feedback8" class="feedback-msg"></div>'; return html; },
+                init: () => { const pd = document.getElementById('poemText'); let tx = pd.innerHTML.replace(/([лЛ])/g, '<span class="letter-highlight">$1</span>'); pd.innerHTML = tx; let foundCount = 0; document.querySelectorAll('.letter-highlight').forEach(sp => { sp.onclick = function() { if (this.classList.contains('found')) return; this.classList.add('found'); foundCount++; }; }); document.querySelectorAll('.num-btn').forEach(b => { b.onclick = () => { if (foundCount < 7) { document.getElementById('feedback8').innerHTML = '❌ Сначала найди все буквы Л в тексте!'; document.getElementById('feedback8').style.color = '#1A1A6E'; errorFlag = true; errorCountTotal++; return; } if (parseInt(b.dataset.num) === 7) { b.classList.add('correct'); playWinSound(); document.getElementById('feedback8').innerHTML = '<span class="dark-brown">✅ Правильно! 7 букв Л!</span>'; } else { b.classList.add('wrong'); document.getElementById('feedback8').innerHTML = '❌ Посчитай ещё раз внимательно.'; document.getElementById('feedback8').style.color = '#1A1A6E'; setTimeout(() => b.classList.remove('wrong'), 600); errorFlag = true; errorCountTotal++; } }; }); }
+            }, {
+                render: () => { let msg = errorFlag ? 'Были ошибки. Буквы решили немного поиграть с тобой в прятки — в следующий раз ты их точно узнаешь и найдёшь всех!' : 'Волшебник - буквоед пытался спрятать от тебя буквы. Но ты молодец - все задания выполнены без ошибок!'; const a = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'; const r1 = a.slice(0, 17), r2 = a.slice(17); function mAR(s) { return s.split('').map((l, i) => '<span style="color:' + palette[i % palette.length] + ';font-weight:900;font-size:2.4rem;">' + l + '</span>').join(''); } setTimeout(() => { playWinSound(); }, 300); return '<div class="page-num">Страница 9</div><div style="text-align:center;width:100%;"><div class="alphabet-row-final">' + mAR(r1) + '</div><div class="alphabet-row-final">' + mAR(r2) + '</div><div style="font-size:6rem;margin:10px 0;">🎓</div><div class="motivation" style="color:#1a3a2a;">' + msg + '</div><div style="margin-top:18px;font-size:2.4rem;font-weight:700;color:#8B0000;">📊 Дневник успеха: допущено ошибок – ' + errorCountTotal + '</div></div>'; },
+                init: () => { startGlobalAnimation(); }
+            }];
+
+            function renderCard(idx) {
+                const data = cards[idx];
+                cardContent.innerHTML = data.render();
+                if (data.init) setTimeout(data.init, 50);
+                const container = document.getElementById('app');
+                if (idx === 3) container.classList.add('wide'); else container.classList.remove('wide');
+                if (idx < cards.length - 1) { nextBtn.innerHTML = (idx === 5) ? '👩🏻‍🎓 Дальше 🧑🏼‍🎓' : 'Дальше'; nextBtn.style.display = 'flex'; } else nextBtn.style.display = 'none';
+                if (idx !== 8) stopGlobalAnimation();
+                if (idx !== 5) { pencil.classList.remove('visible', 'active'); pA = false; }
+            }
+
+            nextBtn.addEventListener('click', () => {
+                if (currentCard >= cards.length - 1) return;
+                let ok = true;
+                if (currentCard === 1) { if (!document.querySelector('#letterGrid2 .letter-btn.correct')) ok = false; }
+                if (currentCard === 2) { if (!document.querySelector('#letterGrid3 .letter-btn.correct')) ok = false; }
+                if (currentCard === 3) {
+                    var ba = document.getElementById('buildArea');
+                    if (!ba || ba.querySelectorAll('.drag-symbol').length === 0) ok = false;
+                }
+                if (currentCard === 4) { if (document.querySelectorAll('.square.filled').length < 5) ok = false; }
+                if (currentCard === 7) { if (!document.querySelector('.num-btn.correct')) ok = false; }
+                if (!ok) {
+                    var fb = document.querySelector('.feedback-msg');
+                    if (fb) { fb.innerHTML = '⛔ Выполните задание до конца!'; fb.style.color = '#1A1A6E'; }
+                    return;
+                }
+                currentCard++;
+                renderCard(currentCard);
+            });
+
+            renderCard(0);
+        })();
+    </script>
+</body>
+</html>
